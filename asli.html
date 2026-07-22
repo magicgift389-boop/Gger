@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی معمایی تولد هستی</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .progress-dot.active {
+            background: #667eea;
+            width: 30px;
+            border-radius: 6px;
+        }
+
+        .question-container {
+            margin: 30px 0;
+        }
+
+        .question {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            font-size: 16px;
+            text-align: right;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .option.incorrect {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .timer-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .timer {
+            font-size: 80px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .surprise-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            line-height: 1.8;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .message-box {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- بخش بازی -->
+        <div id="gameSection">
+            <div class="header">
+                <h1>🎮 بازی معمایی</h1>
+                <p>سوالات را درست جواب بده و سورپرایز ببین!</p>
+                <div class="progress" id="progressBar"></div>
+            </div>
+
+            <div class="question-container" id="questionContainer"></div>
+
+            <div class="buttons">
+                <button class="btn-submit" id="submitBtn" onclick="submitAnswer()">تائید پاسخ</button>
+            </div>
+
+            <div class="message-box" id="messageBox"></div>
+        </div>
+
+        <!-- بخش تایمر -->
+        <div id="timerSection" class="hidden">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="color: #667eea; font-size: 24px;">🎉 آفرین! تمام سوالات درست جواب دادی!</h2>
+            </div>
+            <div style="text-align: center;">
+                <p style="color: #666; font-size: 18px; margin-bottom: 20px;">سورپرایز کم مونده...</p>
+                <div class="timer" id="timer">10</div>
+            </div>
+        </div>
+
+        <!-- بخش سورپرایز -->
+        <div id="surpriseSection" class="hidden">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="font-size: 48px; margin-bottom: 20px;">🎂 تولدت مبارک تموم زندگیم 🎂</h1>
+            </div>
+            <div class="surprise-message" id="surpriseMessage"></div>
+            <div style="text-align: center; margin-top: 30px; font-size: 36px;">
+                🎉 🥳 ❤️ 💕 ✨
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "کدام یک از این‌ها بزرگ‌ترین سیاره منظومه شمسی است؟",
+                options: ["زحل", "مشتری", "اورانوس", "نپتون"],
+                correct: 1
+            },
+            {
+                question: "پایتخت فرانسه کجاست؟",
+                options: ["لیون", "مارسی", "پاریس", "تولوز"],
+                correct: 2
+            },
+            {
+                question: "من چند تا بیرون و داخل دارم ولی محتوا ندارم؟",
+                options: ["کفش", "عینک", "درب", "صندوق"],
+                correct: 0
+            },
+            {
+                question: "دریای خزر در کدام قاره قرار دارد؟",
+                options: ["اروپا", "آسیا", "افریقا", "آمریکا"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let selectedOption = null;
+        let score = 0;
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            let optionsHTML = '';
+
+            question.options.forEach((option, index) => {
+                optionsHTML += `
+                    <div class="option" onclick="selectOption(${index})">
+                        ${option}
+                    </div>
+                `;
+            });
+
+            document.getElementById('questionContainer').innerHTML = `
+                <div class="question">${question.question}</div>
+                <div class="options" id="optionsContainer">
+                    ${optionsHTML}
+                </div>
+            `;
+
+            updateProgress();
+            selectedOption = null;
+            document.getElementById('messageBox').textContent = '';
+        }
+
+        function updateProgress() {
+            let progressHTML = '';
+            for (let i = 0; i < 4; i++) {
+                progressHTML += `<div class="progress-dot ${i === currentQuestion ? 'active' : ''}"></div>`;
+            }
+            document.getElementById('progressBar').innerHTML = progressHTML;
+        }
+
+        function selectOption(index) {
+            selectedOption = index;
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                opt.classList.toggle('selected', i === index);
+            });
+        }
+
+        function submitAnswer() {
+            if (selectedOption === null) {
+                document.getElementById('messageBox').textContent = 'لطفا یک گزینه انتخاب کن!';
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            const isCorrect = selectedOption === question.correct;
+
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                } else if (i === selectedOption && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+                opt.style.pointerEvents = 'none';
+            });
+
+            if (isCorrect) {
+                score++;
+                document.getElementById('messageBox').textContent = '✅ آفرین! جواب درست بود!';
+            } else {
+                document.getElementById('messageBox').textContent = '❌ متاسفانه غلط بود!';
+            }
+
+            document.getElementById('submitBtn').disabled = true;
+
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < 4) {
+                    document.getElementById('submitBtn').disabled = false;
+                    showQuestion();
+                } else {
+                    showTimer();
+                }
+            }, 2000);
+        }
+
+        function showTimer() {
+            document.getElementById('gameSection').classList.add('hidden');
+            document.getElementById('timerSection').classList.remove('hidden');
+
+            let timeLeft = 10;
+            document.getElementById('timer').textContent = timeLeft;
+
+            const timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showSurprise();
+                }
+            }, 1000);
+        }
+
+        function showSurprise() {
+            document.getElementById('timerSection').classList.add('hidden');
+            document.getElementById('surpriseSection').classList.remove('hidden');
+
+            const message = `هستی جونم سلام اول خواستم بگم که تولدت هزاران بار مبارک خیلی دلم میخواست تو این روز کنارت باشم و باهم جشن تولد تو بگیریم ولی متاسفانه نمیشه فقط خواستم بگم که خیلی دوست دارم خیلی عاشقتم تولدت مبارک🥳❤️`;
+
+            document.getElementById('surpriseMessage').textContent = message;
+
+            createConfetti();
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = ['#667eea', '#764ba2', '#ff6b6b', '#ffd93d'][Math.floor(Math.random() * 4)];
+                confetti.style.animation = `fall ${2 + Math.random() * 1}s`;
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // شروع بازی
+        showQuestion();
+    </script>
+</body>
+</html>
